@@ -452,6 +452,32 @@
     .dash-notice { color: var(--accent-2); font-size: 10px; min-height: 16px; margin: 10px 0 0; }
     .dash-note { color: var(--muted); font-size: 10px; line-height: 1.8; margin: 14px 0 0; }
 
+    .sub-tiers { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .sub-tiers p {
+      font: 9px "DM Mono", monospace;
+      letter-spacing: 1.6px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .sub-tier-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .sub-tier {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 12px;
+      background: #050507;
+      color: var(--text);
+      text-decoration: none;
+      font: 10px "DM Mono", monospace;
+      letter-spacing: 1px;
+      transition: border-color .18s, transform .18s;
+    }
+    .sub-tier:hover { border-color: rgba(139,92,246,.55); transform: translateY(-1px); }
+    .sub-tier i { font-style: normal; color: var(--accent-2); }
+    @media (max-width: 560px) { .sub-tier-grid { grid-template-columns: repeat(2, 1fr); } }
+
     @media (max-width: 760px) {
       .nav { height: 52px; }
       .nav-links {
@@ -695,6 +721,16 @@
           <input type="text" id="keyInput" placeholder="Enter your key" autocomplete="off">
           <button class="btn btn-primary" id="keySubmit" type="submit">REDEEM ↗</button>
         </form>
+
+        <div class="sub-tiers">
+          <p>NO KEY? BUY A SUBSCRIPTION</p>
+          <div class="sub-tier-grid">
+            <a class="sub-tier" href="https://buy.stripe.com/00w9ALbxA3JI0UPepm8EM0j" target="_blank" rel="noopener">1 WEEK<i>↗</i></a>
+            <a class="sub-tier" href="https://buy.stripe.com/6oU3cnatwbca4711CA8EM0k" target="_blank" rel="noopener">1 MONTH<i>↗</i></a>
+            <a class="sub-tier" href="https://buy.stripe.com/14AfZ99psa86gTN0yw8EM0l" target="_blank" rel="noopener">3 MONTHS<i>↗</i></a>
+            <a class="sub-tier" href="https://buy.stripe.com/00wfZ959ceom5b51CA8EM0m" target="_blank" rel="noopener">PERM<i>↗</i></a>
+          </div>
+        </div>
 
         <button class="btn btn-primary dash-dl hidden" id="dashDownload">
           DOWNLOAD LOADER ↗
