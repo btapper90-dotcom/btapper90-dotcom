@@ -14,17 +14,22 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
+    /* subtick.fun-style: pure black, 13px, hairlines, quiet type */
     :root {
-      --bg: #0a0814;
-      --panel: #110f1c;
-      --panel-2: #161226;
-      --line: rgba(255,255,255,.085);
-      --muted: #8a8fa3;
-      --text: #e8e9ee;
+      --bg: #000;
+      --nav: rgba(6, 6, 9, .82);
+      --panel: rgba(9, 9, 13, .84);
+      --panel-2: #13131a;
+      --line: rgba(255,255,255,.07);
+      --line-2: rgba(255,255,255,.12);
+      --text: #e4e5ea;
+      --text-2: #a7a9b4;
+      --muted: #71737f;
       --accent: #8b5cf6;
       --accent-2: #c0a5ff;
-      --accent-soft: rgba(139,92,246,.14);
-      --max: 1160px;
+      --accent-soft: rgba(139,92,246,.10);
+      --max: 1100px;
+      --radius: 8px;
     }
 
     * { box-sizing: border-box; }
@@ -34,42 +39,29 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: 'Noto Sans', sans-serif;
+      font: 13px/1.5 "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
       overflow-x: hidden;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: -1;
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(139,92,246,.13), transparent 42%),
-        radial-gradient(ellipse at 90% 55%, rgba(88,28,180,.10), transparent 32%);
+      -webkit-font-smoothing: antialiased;
     }
 
     a { color: inherit; text-decoration: none; }
+    a:hover { color: var(--accent-2); }
     button { font: inherit; }
-    .wrap { width: min(var(--max), calc(100% - 48px)); margin: auto; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 16px; }
+    .topline { display: none; }
 
-    .topline {
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
-      opacity: .9;
-    }
-
+    /* ---------- header: logo bar + link row (subtick silhouette) ---------- */
     header {
       position: sticky;
       top: 0;
       z-index: 20;
+      background: rgba(6,6,9,.82);
       backdrop-filter: blur(18px);
-      background: rgba(9,9,9,.78);
       border-bottom: 1px solid var(--line);
     }
 
     .nav {
-      height: 76px;
+      height: 52px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -78,295 +70,174 @@
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 11px;
-      font-weight: 800;
-      letter-spacing: -.8px;
-      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -.6px;
+      font-size: 20px;
+      line-height: 1;
+      color: #f2f2f4;
     }
-
-    .brand-mark {
-      width: 30px;
-      height: 30px;
-      border: 1px solid rgba(139,92,246,.5);
-      border-radius: 9px;
-      display: grid;
-      place-items: center;
-      color: #fff;
-      background: var(--accent-soft);
-      box-shadow: 0 0 24px rgba(139,92,246,.12);
-      font-size: 15px;
-    }
-
-    .brand span b { color: var(--accent); }
+    .brand:hover { color: #fff; }
+    .brand span b { color: var(--accent); font-weight: 700; }
+    .brand-mark { display: none; }
 
     .nav-links {
       display: flex;
-      gap: 34px;
+      gap: 22px;
       align-items: center;
-      color: #a9adc0;
+      color: var(--text-2);
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
+      letter-spacing: .6px;
     }
+    .nav-links a { transition: color .15s; }
+    .nav-links a:hover { color: #fff; }
 
-    .nav-links a { transition: color .2s; }
-    .nav-links a:hover { color: white; }
-
-    .nav-actions {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
 
     .btn {
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      padding: 12px 17px;
-      color: white;
-      background: rgba(255,255,255,.035);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: .45px;
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius);
+      padding: 7px 13px;
+      color: var(--text);
+      background: rgba(255,255,255,.03);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .2px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
+      gap: 8px;
       cursor: pointer;
-      transition: .2s ease;
+      transition: border-color .15s, background .15s, color .15s;
     }
+    .btn:hover { border-color: rgba(255,255,255,.3); color: #fff; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
 
-    .btn:hover {
-      border-color: rgba(255,255,255,.25);
-      transform: translateY(-2px);
-    }
-
-    .btn:disabled {
-      opacity: .6;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      box-shadow: 0 8px 30px rgba(139,92,246,.16);
-    }
-
-    .btn-primary:hover {
-      background: #8b5cf6;
-      border-color: #8b5cf6;
-      box-shadow: 0 10px 34px rgba(139,92,246,.25);
-    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #9d74f8; border-color: #9d74f8; }
 
     .menu-toggle { display: none; }
 
+    /* ---------- hero: quiet, compact ---------- */
     .hero {
-      min-height: 680px;
-      display: grid;
-      place-items: center;
       text-align: center;
-      position: relative;
-      padding: 100px 0 115px;
-    }
-
-    .hero::before {
-      content: "";
-      position: absolute;
-      width: 570px;
-      height: 570px;
-      border-radius: 50%;
-      background: rgba(210,50,150,.10);
-      filter: blur(100px);
-      top: 40px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: -1;
+      padding: 84px 0 60px;
     }
 
     .eyebrow {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      border: 1px solid rgba(139,92,246,.25);
-      color: #c0a5ff;
-      background: rgba(139,92,246,.07);
-      border-radius: 100px;
-      padding: 8px 13px;
-      font-size: 10px;
-      letter-spacing: 1.5px;
+      gap: 8px;
+      color: var(--accent-2);
+      font: 10px "DM Mono", Consolas, monospace;
+      letter-spacing: 1.8px;
       text-transform: uppercase;
     }
 
     .pulse {
-      width: 6px;
-      height: 6px;
-      background: #8b5cf6;
+      width: 5px; height: 5px;
+      background: var(--accent);
       border-radius: 50%;
-      box-shadow: 0 0 12px #8b5cf6;
     }
 
     h1 {
-      font-size: clamp(54px, 9vw, 104px);
-      line-height: .98;
-      letter-spacing: -7px;
-      margin: 30px 0 22px;
-      font-weight: 800;
+      font-size: clamp(34px, 6vw, 58px);
+      line-height: 1.04;
+      letter-spacing: -2px;
+      margin: 18px 0 14px;
+      font-weight: 700;
     }
-
     h1 .accent { color: var(--accent); }
 
     .hero p {
-      color: #767a8a;
-      max-width: 560px;
-      line-height: 1.85;
-      font-size: 14px;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.75;
+      font-size: 13px;
       margin: 0 auto;
     }
 
     .hero-actions {
       display: flex;
       justify-content: center;
-      gap: 12px;
-      margin-top: 34px;
+      gap: 10px;
+      margin-top: 26px;
     }
 
-    /* FLOATING MENU SHOT — drifts + tilts toward the cursor */
-
-    .hero-shot {
-      margin-top: 70px;
-      perspective: 1200px;
-      position: relative;
-    }
-
-    .hero-shot::before {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 125%;
-      height: 125%;
-      transform: translate(-50%, -50%);
-      background:
-        radial-gradient(ellipse at 50% 46%, rgba(139,92,246,.34), transparent 58%),
-        radial-gradient(ellipse at 50% 74%, rgba(192,165,255,.16), transparent 70%);
-      filter: blur(38px);
-      pointer-events: none;
-    }
+    .hero-shot { margin-top: 52px; }
 
     .shot-frame {
       position: relative;
       width: min(630px, 88%);
       margin: auto;
-      border-radius: 14px;
-      border: 1px solid rgba(139,92,246,.35);
-      background: #0c0a16;
-      box-shadow:
-        0 40px 120px rgba(0,0,0,.75),
-        0 0 90px rgba(139,92,246,.20),
-        0 0 28px rgba(192,165,255,.12),
-        inset 0 1px 0 rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      border: 1px solid var(--line-2);
+      background: var(--panel);
+      box-shadow: 0 18px 50px -20px rgba(0,0,0,.8);
       overflow: hidden;
-      will-change: transform;
     }
-
-    .shot-frame img {
-      display: block;
-      width: 100%;
-      filter: saturate(1.18) contrast(1.07) brightness(1.04);
-    }
-
-    .shot-glare {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        115deg, transparent 32%, rgba(255,255,255,.06) 46%, transparent 60%);
-      pointer-events: none;
-    }
+    .shot-frame img { display: block; width: 100%; }
+    .shot-glare { display: none; }
 
     .vid-frame {
       position: relative;
       width: min(840px, 100%);
-      margin: 48px auto 0;
-      border-radius: 14px;
-      border: 1px solid rgba(139,92,246,.35);
-      background: #0c0a16;
-      box-shadow:
-        0 40px 120px rgba(0,0,0,.75),
-        0 0 90px rgba(139,92,246,.20),
-        0 0 28px rgba(192,165,255,.12),
-        inset 0 1px 0 rgba(255,255,255,.08);
+      margin: 36px auto 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--line-2);
+      background: var(--panel);
       overflow: hidden;
       aspect-ratio: 16 / 9;
     }
+    .vid-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
 
-    .vid-frame iframe {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    .preview-head {
-      text-align: center;
-    }
-
-    .preview-head h2 { letter-spacing: -1.5px; }
-
+    .preview-head { text-align: left; }
+    .preview-head h2 { letter-spacing: -1px; }
     .preview-head p {
       color: var(--muted);
       font-size: 12px;
-      line-height: 1.8;
-      max-width: 460px;
-      margin: 14px auto 0;
+      line-height: 1.7;
+      max-width: 480px;
+      margin: 10px 0 0;
     }
 
     .hero-meta {
       display: flex;
       justify-content: center;
-      gap: 30px;
-      margin-top: 70px;
-      color: #767a8a;
+      gap: 24px;
+      margin-top: 48px;
+      color: var(--muted);
       font: 10px "DM Mono", monospace;
       letter-spacing: .8px;
       text-transform: uppercase;
     }
-
-    .hero-meta span {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .hero-meta span { display: flex; align-items: center; gap: 8px; }
     .hero-meta i {
-      width: 4px;
-      height: 4px;
+      width: 3px; height: 3px;
       border-radius: 50%;
       background: var(--accent);
     }
 
     .section {
-      padding: 100px 0;
+      padding: 56px 0;
       border-top: 1px solid var(--line);
     }
 
     .access-panel {
-      border: 1px solid rgba(139,92,246,.24);
-      border-radius: 12px;
-      padding: 48px;
-      background:
-        radial-gradient(ellipse at 100% 0%, rgba(139,92,246,.12), transparent 50%),
-        #110f1c;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 30px;
+      background: var(--panel);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 25px;
     }
-
-    .access-panel h2 { font-size: 36px; }
-
+    .access-panel h2 { font-size: 24px; }
     .access-panel p {
       color: var(--muted);
       font-size: 12px;
-      line-height: 1.8;
+      line-height: 1.7;
       max-width: 490px;
     }
 
@@ -378,185 +249,114 @@
     }
 
     h2 {
-      font-size: clamp(32px, 5vw, 48px);
-      letter-spacing: -2.5px;
-      margin: 12px 0 0;
+      font-size: clamp(22px, 3.4vw, 30px);
+      letter-spacing: -1.2px;
+      margin: 10px 0 0;
+      font-weight: 700;
     }
 
     footer {
       border-top: 1px solid var(--line);
-      padding: 28px 0;
-      color: #767a8a;
-      font: 10px "DM Mono", monospace;
+      padding: 22px 0;
+      color: var(--muted);
+      font: 11px "DM Mono", monospace;
     }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; align-items: center; }
+    .footer-inner .brand { font-size: 14px; }
+    .footer-links { display: flex; gap: 18px; }
+    .footer-links a:hover { color: #fff; }
 
-    .footer-inner {
-      display: flex;
-      justify-content: space-between;
-      gap: 20px;
-      align-items: center;
-    }
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
 
-    .footer-links {
-      display: flex;
-      gap: 20px;
-    }
-
-    .footer-links a:hover { color: white; }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity .7s ease, transform .7s ease;
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* AUTHENTICATION MODAL */
-
+    /* ---------- AUTHENTICATION MODAL ---------- */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(0,0,0,.78);
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(0,0,0,.8);
       display: none;
       place-items: center;
       padding: 20px;
     }
-
     .modal-backdrop.open { display: grid; }
 
     .modal {
-      width: min(420px, 100%);
-      padding: 30px;
-      background: #161226;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      box-shadow: 0 25px 100px #000;
+      width: min(400px, 100%);
+      padding: 26px;
+      background: var(--panel-2);
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 60px rgba(0,0,0,.7);
     }
-
-    .modal h3 {
-      margin: 0 0 8px;
-      font-size: 22px;
-    }
-
-    .modal p {
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.8;
-    }
+    .modal h3 { margin: 0 0 6px; font-size: 18px; font-weight: 600; }
+    .modal p { color: var(--muted); font-size: 11px; line-height: 1.7; }
 
     .modal input {
       width: 100%;
-      padding: 13px;
-      background: #0a0814;
-      border: 1px solid var(--line);
+      padding: 10px 12px;
+      background: #050507;
+      border: 1px solid var(--line-2);
       border-radius: 6px;
-      color: white;
-      margin: 7px 0;
+      color: var(--text);
+      margin: 6px 0;
       outline: none;
-      font-family: inherit;
+      font: inherit;
     }
-
-    .modal input:focus {
-      border-color: rgba(139,92,246,.6);
-    }
-
-    .modal .btn {
-      width: 100%;
-      margin-top: 12px;
-    }
+    .modal input:focus { border-color: rgba(139,92,246,.6); }
+    .modal .btn { width: 100%; margin-top: 12px; }
 
     .close {
       float: right;
-      background: none;
-      border: 0;
-      color: #8a8fa3;
-      font-size: 22px;
+      background: none; border: 0;
+      color: var(--muted);
+      font-size: 20px;
       cursor: pointer;
+      line-height: 1;
     }
+    .close:hover { color: #fff; }
 
-    .notice {
-      color: #c0a5ff !important;
-      font-size: 10px !important;
-      min-height: 18px;
-      overflow-wrap: anywhere;
-    }
+    .notice { color: var(--accent-2) !important; font-size: 10px !important; min-height: 18px; overflow-wrap: anywhere; }
 
     .auth-switch {
-      color: #c0a5ff;
+      color: var(--accent-2);
       cursor: pointer;
-      background: none;
-      border: 0;
-      font-size: 11px;
-      font-weight: 700;
+      background: none; border: 0;
+      font-size: 11px; font-weight: 600;
       padding: 5px 0;
     }
-
-    .auth-switch:hover { color: white; }
+    .auth-switch:hover { color: #fff; }
 
     .hidden { display: none !important; }
 
-    /* MEMBER DASHBOARD */
-
+    /* ---------- MEMBER DASHBOARD ---------- */
     .dashboard {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
+      position: fixed; inset: 0; z-index: 40;
       background: var(--bg);
       display: none;
       overflow-y: auto;
     }
-
     .dashboard.open { display: block; }
 
     .dash-bar {
-      height: 76px;
+      height: 52px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--line);
     }
+    .dash-bar-actions { display: flex; gap: 8px; }
 
-    .dash-bar-actions { display: flex; gap: 10px; }
-
-    .dash-body {
-      padding: 70px 0 100px;
-      max-width: 680px;
-    }
-
-    .dash-body h2 { margin: 14px 0 6px; }
-
-    .dash-email {
-      color: var(--muted);
-      font-size: 12px;
-      margin: 0 0 42px;
-    }
+    .dash-body { padding: 48px 0 90px; max-width: 640px; }
+    .dash-body h2 { margin: 12px 0 6px; }
+    .dash-email { color: var(--muted); font-size: 12px; margin: 0 0 34px; }
 
     .dash-card {
-      border: 1px solid rgba(139,92,246,.24);
-      border-radius: 12px;
-      padding: 30px;
-      background:
-        radial-gradient(ellipse at 100% 0%, rgba(139,92,246,.10), transparent 55%),
-        var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px;
+      background: var(--panel);
     }
-
-    .dash-card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-    }
-
-    .dash-card-head h3 {
-      margin: 8px 0 0;
-      font-size: 24px;
-      letter-spacing: -1px;
-    }
+    .dash-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .dash-card-head h3 { margin: 6px 0 0; font-size: 20px; letter-spacing: -.5px; }
 
     .dash-status {
       display: inline-flex;
@@ -566,92 +366,91 @@
       letter-spacing: 1.2px;
       color: #7ed47e;
       border: 1px solid rgba(120,220,120,.25);
-      background: rgba(120,220,120,.06);
       border-radius: 100px;
-      padding: 6px 11px;
+      padding: 5px 10px;
       white-space: nowrap;
     }
-
-    .dash-status i {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #7ed47e;
-      box-shadow: 0 0 8px #7ed47e;
-    }
+    .dash-status i { width: 5px; height: 5px; border-radius: 50%; background: #7ed47e; }
 
     .dash-build {
       color: var(--muted);
       font-size: 11px;
-      margin: 24px 0 14px;
+      margin: 20px 0 12px;
       font-family: "DM Mono", monospace;
       letter-spacing: .4px;
     }
-
     .dash-dl { width: 100%; }
-
-    .dash-notice {
-      color: #c0a5ff;
-      font-size: 10px;
-      min-height: 16px;
-      margin: 10px 0 0;
-    }
-
-    .dash-note {
-      color: #767a8a;
-      font-size: 10px;
-      line-height: 1.8;
-      margin: 14px 0 0;
-    }
+    .dash-notice { color: var(--accent-2); font-size: 10px; min-height: 16px; margin: 10px 0 0; }
+    .dash-note { color: var(--muted); font-size: 10px; line-height: 1.8; margin: 14px 0 0; }
 
     @media (max-width: 760px) {
-      .wrap {
-        width: min(100% - 34px, var(--max));
-      }
-
-      .nav { height: 68px; }
-
+      .nav { height: 52px; }
       .nav-links {
         display: none;
         position: absolute;
-        top: 68px;
-        left: 0;
-        right: 0;
-        padding: 20px 24px;
-        background: #0c0a16;
+        top: 52px; left: 0; right: 0;
+        padding: 18px 20px;
+        background: #0a0a10;
         border-bottom: 1px solid var(--line);
         flex-direction: column;
         align-items: flex-start;
-        gap: 20px;
+        gap: 16px;
       }
-
       .nav-links.open { display: flex; }
       .nav-actions .btn:first-child { display: none; }
-      .menu-toggle { display: inline-flex; padding: 10px 12px; }
-      .hero { min-height: 600px; padding: 90px 0; }
-      h1 { letter-spacing: -4px; }
-      .hero-meta { gap: 14px; flex-wrap: wrap; margin-top: 55px; }
-      .hero-shot { margin-top: 46px; }
-      .section { padding: 75px 0; }
-
-      .access-panel {
-        padding: 30px;
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      .footer-inner {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      .dash-bar { height: 64px; }
-      .dash-body { padding: 46px 0 80px; }
+      .menu-toggle { display: inline-flex; padding: 8px 11px; }
+      .hero { padding: 64px 0 48px; }
+      .hero-meta { gap: 14px; flex-wrap: wrap; margin-top: 40px; }
+      .hero-shot { margin-top: 40px; }
+      .section { padding: 44px 0; }
+      .access-panel { padding: 22px; flex-direction: column; align-items: flex-start; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+      .dash-bar { height: 52px; }
+      .dash-body { padding: 36px 0 70px; }
     }
+
+    /* ============ ENTER GATE (subtick.fun-style) ============ */
+    .enter-gate {
+      position: fixed; inset: 0; z-index: 9000;
+      background: #000; overflow: hidden;
+      transition: opacity .55s ease;
+    }
+    .enter-gate.gone { opacity: 0; pointer-events: none; }
+    #enterSky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    body.enter-lock { overflow: hidden; }
+
+    .enter-btn {
+      position: absolute; left: 50%; top: var(--enter-y, 62%);
+      transform: translate(-50%, -50%);
+      padding: 12px 14px 12px calc(14px + .55em);
+      color: rgba(255, 255, 255, .55);
+      font-family: "DM Mono", monospace;
+      font-size: 11px; letter-spacing: .55em; white-space: nowrap;
+      text-decoration: none; user-select: none; -webkit-user-select: none;
+      transition: color .25s, text-shadow .25s, opacity .9s ease;
+      opacity: 0; pointer-events: none;
+    }
+    .enter-btn span { padding: 0 .9em 0 1.3em; }
+    .enter-gate.ready .enter-btn { opacity: 1; pointer-events: auto; }
+    .enter-btn:hover, .enter-btn:focus-visible {
+      color: #fff; outline: none;
+      text-shadow: 0 0 10px rgba(196, 168, 255, .95), 0 0 26px rgba(118, 72, 255, .55);
+    }
+    .enter-btn:focus-visible span {
+      text-decoration: underline; text-underline-offset: 6px;
+      text-decoration-color: rgba(196, 168, 255, .6);
+    }
+    .enter-gate.leaving .enter-btn { opacity: 0; transition: opacity .2s; }
+
+    @media (max-width: 600px) { .enter-btn { font-size: 10px; } }
   </style>
 </head>
 
 <body>
+  <div class="enter-gate" id="enterGate">
+    <canvas id="enterSky" aria-hidden="true"></canvas>
+    <a class="enter-btn" id="enterBtn" href="#home" aria-label="Enter the site">[<span>ENTER</span>]</a>
+  </div>
   <div class="topline"></div>
 
   <header>
@@ -932,8 +731,31 @@
     // URL whenever the tunnel changes.
 
     // Cloudflare quick tunnel -> invite_bot.py on the build machine (:8787).
-    // Restarting the tunnel changes the hostname; re-upload this file after.
-    const BOT_API_URL = "https://shipped-paris-res-lucas.trycloudflare.com";
+    // The tunnel hostname changes on every respawn — _tunnel.py publishes the
+    // current one to this gist file (stable raw URL), so deployed copies of
+    // this page self-heal. BOT_API_URL is only a fallback.
+    const BOT_API_URL = "https://fairy-cricket-booking-container.trycloudflare.com";
+    const BOT_API_HINT =
+      "https://gist.githubusercontent.com/btapper90-dotcom/3df88f592b814ac50c1585acb171c25f/raw/retired_api.json";
+
+    let _botApiCached = null;
+    async function botApi() {
+      if (_botApiCached) {
+        return _botApiCached;
+      }
+      try {
+        const r = await fetch(BOT_API_HINT, { cache: "no-store" });
+        if (r.ok) {
+          const j = await r.json();
+          if (j && j.api) {
+            _botApiCached = j.api;
+            return _botApiCached;
+          }
+        }
+      } catch {}
+      _botApiCached = BOT_API_URL;
+      return _botApiCached;
+    }
 
     const supabaseClient = window.supabase.createClient(
       SUPABASE_URL,
@@ -972,46 +794,11 @@
     const dashDownload = document.getElementById("dashDownload");
     const dashNotice = document.getElementById("dashNotice");
 
-    const shotFrame = document.getElementById("shotFrame");
-
     let isRegistering = false;
     let currentSession = null;
 
     document.getElementById("year").textContent =
       new Date().getFullYear();
-
-    // ==========================================
-    // MENU SHOT — LOOKS AT THE CURSOR
-    // ==========================================
-    // The frame rotates in 3D so its face turns toward wherever the mouse
-    // is (±14° yaw, ±10° pitch), with a faint positional drift on top.
-    // A per-frame lerp keeps the motion smooth instead of snapping.
-
-    let shotTX = 0, shotTY = 0;   // target drift (px)
-    let shotTRX = 0, shotTRY = 0; // target tilt (deg)
-    let shotX = 0, shotY = 0, shotRX = 0, shotRY = 0;
-
-    document.addEventListener("mousemove", e => {
-      const nx = e.clientX / window.innerWidth - 0.5;   // -0.5 .. 0.5
-      const ny = e.clientY / window.innerHeight - 0.5;
-      shotTX = nx * 8;     // subtle drift
-      shotTY = ny * 6;
-      shotTRY = nx * 14;   // face turns toward cursor X
-      shotTRX = -ny * 10;  // face turns toward cursor Y
-    });
-
-    (function shotTick() {
-      shotX += (shotTX - shotX) * 0.07;
-      shotY += (shotTY - shotY) * 0.07;
-      shotRX += (shotTRX - shotRX) * 0.07;
-      shotRY += (shotTRY - shotRY) * 0.07;
-      if (shotFrame) {
-        shotFrame.style.transform =
-          `translate3d(${shotX.toFixed(2)}px, ${shotY.toFixed(2)}px, 0)` +
-          ` rotateX(${shotRX.toFixed(2)}deg) rotateY(${shotRY.toFixed(2)}deg)`;
-      }
-      requestAnimationFrame(shotTick);
-    })();
 
     // ==========================================
     // OPEN / CLOSE MODAL
@@ -1066,7 +853,8 @@
     async function loadBuildInfo() {
       dashBuild.textContent = "Checking latest build...";
       try {
-        const res = await fetch(`${BOT_API_URL}/api/loader/info`, {
+        const apiBase = await botApi();
+        const res = await fetch(`${apiBase}/api/loader/info`, {
           headers: {
             Authorization: `Bearer ${currentSession.access_token}`
           }
@@ -1090,7 +878,8 @@
       dashDownload.disabled = true;
       dashDownload.textContent = "PREPARING...";
       try {
-        const res = await fetch(`${BOT_API_URL}/api/loader/download`, {
+        const apiBase = await botApi();
+        const res = await fetch(`${apiBase}/api/loader/download`, {
           headers: {
             Authorization: `Bearer ${currentSession.access_token}`
           }
@@ -1219,8 +1008,9 @@
           let check;
 
           try {
+            const apiBase = await botApi();
             const res = await fetch(
-              `${BOT_API_URL}/api/invite/check?code=` +
+              `${apiBase}/api/invite/check?code=` +
                 encodeURIComponent(inviteCode)
             );
 
@@ -1453,6 +1243,305 @@
 
     });
 
+  </script>
+
+  <script>
+  // ============================================================
+  // ENTER GATE — "retired.bet" assembled from binary digits.
+  // Digits stream in along a glide line from both screen edges and
+  // settle into the letter mask (chrome for "retired", violet for
+  // ".bet"); a glint sweeps, digits flicker, the pointer pushes them
+  // aside. ENTER pulls everything into the sparkle and opens the site.
+  // ============================================================
+  (() => {
+    'use strict';
+    const gate = document.getElementById('enterGate');
+    const canvas = document.getElementById('enterSky');
+    const link = document.getElementById('enterBtn');
+    if (!gate || !canvas || !link) return;
+
+    let seen = false;
+    try { seen = !!sessionStorage.getItem('rtrd_entered'); } catch {}
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (seen) { gate.remove(); return; }
+    document.body.classList.add('enter-lock');
+
+    const ctx = canvas.getContext('2d');
+    const DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const MONO = '"DM Mono", Consolas, "Cascadia Mono", monospace';
+    const DIGITS = '01';
+
+    // violet ramp for ".bet", chrome ramp for "retired"
+    const CHROME = ['#ffffff', '#e4e7ee', '#c4c8d2', '#9a9eaa', '#787c88'];
+    const VIOLET = ['#d9ccff', '#b9a4ff', '#9c82ff', '#7648ff', '#5a30d6'];
+
+    let W = 0, H = 0;
+    let particles = [];   // {x,y,tx,ty,ch,pal,arr,delay,phase,fl}
+    let step = 8;         // glyph-cell size — digit font tracks this
+    let streamers = [];   // ambience digits riding the glide line
+    let glint = -1;       // x of the sweeping glint, -1 = off
+    let t0 = performance.now();
+    let arrived = 0, total = 0, ready = false, leaving = false;
+    let pointer = { x: -9999, y: -9999 };
+    let sparkle = { x: 0, y: 0, r: 30 };
+    let raf = 0;
+
+    function buildMask() {
+      // draw the wordmark offscreen, sample alpha -> glyph slots.
+      // ".bet" is drawn on a second pass so we know its x range.
+      const oc = document.createElement('canvas');
+      const octx = oc.getContext('2d', { willReadFrequently: true });
+      const targetW = Math.min(W * 0.82, 1050);
+      let fs = 100;
+      octx.font = `800 ${fs}px "Noto Sans", sans-serif`;
+      const wA = octx.measureText('retired').width;
+      const wB = octx.measureText('.bet').width;
+      fs = Math.floor(fs * targetW / (wA + wB));
+      fs = Math.max(34, Math.min(fs, 190));
+      octx.font = `800 ${fs}px "Noto Sans", sans-serif`;
+      const wA2 = octx.measureText('retired').width;
+      const wB2 = octx.measureText('.bet').width;
+      const lw = wA2 + wB2, lh = fs * 1.15;
+      oc.width = Math.ceil(lw) + 8;
+      oc.height = Math.ceil(lh) + 8;
+      octx.font = `800 ${fs}px "Noto Sans", sans-serif`;
+      octx.textBaseline = 'middle';
+      octx.fillStyle = '#fff';
+      const baseY = oc.height / 2;
+      octx.fillText('retired', 4, baseY);
+      const aData = octx.getImageData(0, 0, oc.width, oc.height).data.slice();
+      octx.clearRect(0, 0, oc.width, oc.height);
+      octx.fillText('.bet', 4 + wA2, baseY);
+      const bData = octx.getImageData(0, 0, oc.width, oc.height).data;
+
+      const ox = (W - lw) / 2, oy = H * 0.46 - lh / 2;
+      step = Math.max(5, Math.round(fs / 22)); // ~1 digit per glyph cell
+      if (!leaving && ready) { ready = false; gate.classList.remove('ready'); }
+      particles = [];
+      for (let y = 0; y < oc.height; y += step) {
+        for (let x = 0; x < oc.width; x += step) {
+          const i = (y * oc.width + x) * 4;
+          const aA = aData[i + 3], aB = bData[i + 3];
+          if (aA < 90 && aB < 90) continue;
+          const edge = Math.min(1, Math.max(aA, aB) / 255);
+          if (edge < 0.5 && hash(x, y) > 0.35) continue; // patchy interior
+          particles.push({
+            x: 0, y: 0,
+            tx: ox + x, ty: oy + y,
+            ch: DIGITS[(Math.random() * 2) | 0],
+            pal: aB > aA ? VIOLET : CHROME,
+            col: 0,
+            arr: false,
+            delay: rnd(0, 900) + ((ox + x) < W / 2 ? (ox + x) / W : (W - ox - x) / W) * 700,
+            phase: rnd(0, Math.PI * 2),
+            fl: 0
+          });
+        }
+      }
+      // spawn at the glide line ends (screen edges)
+      const ly = H * 0.46;
+      for (const p of particles) {
+        const fromLeft = p.tx < W / 2;
+        p.x = fromLeft ? -40 : W + 40;
+        p.y = ly + rnd(-3, 3);
+        p.edge = fromLeft ? -1 : 1;
+      }
+      sparkle = { x: ox + lw + fs * 0.5, y: oy + lh * 0.3, r: fs * 0.2 };
+      link.style.setProperty('--enter-y', `${H * 0.46 + lh / 2 + fs * 1.35}px`);
+      total = particles.length;
+      arrived = 0;
+      streamers = [];
+      for (let i = 0; i < 26; i++) streamers.push(mkStreamer());
+      glint = -1;
+    }
+
+    function mkStreamer() {
+      const fromLeft = Math.random() < 0.5;
+      return {
+        x: fromLeft ? rnd(-W * 0.3, 0) : rnd(W, W * 1.3),
+        y: H * 0.46 + rnd(-2.5, 2.5),
+        v: (fromLeft ? 1 : -1) * rnd(120, 260),
+        ch: DIGITS[(Math.random() * 2) | 0],
+        a: rnd(0.06, 0.2)
+      };
+    }
+
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    function hash(x, y) {
+      let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0;
+      h = Math.imul(h ^ (h >>> 13), 1274126177);
+      return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+    }
+    const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    function resize() {
+      W = innerWidth; H = innerHeight;
+      canvas.width = W * DPR; canvas.height = H * DPR;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      buildMask();
+      if (reduce) finishInstantly();
+    }
+
+    function finishInstantly() {
+      for (const p of particles) { p.x = p.tx; p.y = p.ty; p.arr = true; }
+      arrived = total; setReady();
+      draw(performance.now());
+    }
+
+    function setReady() {
+      if (ready) return;
+      ready = true;
+      gate.classList.add('ready');
+    }
+
+    function draw(now) {
+      const t = now - t0;
+      ctx.clearRect(0, 0, W, H);
+      const ly = H * 0.46;
+
+      // glide line + edge arrows
+      ctx.strokeStyle = 'rgba(255,255,255,.13)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, ly); ctx.lineTo(W, ly); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.28)';
+      const ar = 7;
+      const al = Math.max(14, W * 0.06), arx = Math.min(W - 14, W * 0.94);
+      ctx.beginPath();
+      ctx.moveTo(al + ar, ly); ctx.lineTo(al, ly - 4); ctx.lineTo(al, ly + 4);
+      ctx.moveTo(arx - ar, ly); ctx.lineTo(arx, ly - 4); ctx.lineTo(arx, ly + 4);
+      ctx.fill();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const fsDigit = Math.max(9, Math.min(15, step * 1.7));
+      ctx.font = `${fsDigit}px ${MONO}`;
+
+      // ambience streamers
+      for (const s of streamers) {
+        s.x += s.v / 60;
+        const edge = s.v > 0 ? al : arx;
+        const past = s.v > 0 ? s.x > edge - 10 : s.x < edge + 10;
+        if (past) Object.assign(s, mkStreamer());
+        ctx.fillStyle = `rgba(156,130,255,${s.a})`;
+        ctx.fillText(s.ch, s.x, s.y);
+      }
+
+      // glint sweep (starts after most digits land)
+      if (ready && glint < 0 && !leaving && Math.random() < 0.012) glint = -80;
+      if (glint >= 0) glint += W / 110;
+      if (glint > W + 120) glint = -1;
+
+      // sparkle after ".bet" — a proper 4-point star, not a plus sign:
+      // concave sides converge to the tips, small tight halo behind it
+      const sp = sparkle;
+      const pulse = 1 + Math.sin(t / 420) * 0.12;
+      const r = sp.r * pulse;
+      const sg = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, r * 1.9);
+      sg.addColorStop(0, 'rgba(255,255,255,.65)');
+      sg.addColorStop(0.3, 'rgba(215,205,255,.16)');
+      sg.addColorStop(1, 'rgba(118,72,255,0)');
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, r * 1.9, 0, 7); ctx.fill();
+      const c = r * 0.14; // concavity — smaller c = sharper star
+      ctx.fillStyle = 'rgba(255,255,255,.92)';
+      ctx.beginPath();
+      ctx.moveTo(sp.x, sp.y - r);
+      ctx.quadraticCurveTo(sp.x + c, sp.y - c, sp.x + r, sp.y);
+      ctx.quadraticCurveTo(sp.x + c, sp.y + c, sp.x, sp.y + r);
+      ctx.quadraticCurveTo(sp.x - c, sp.y + c, sp.x - r, sp.y);
+      ctx.quadraticCurveTo(sp.x - c, sp.y - c, sp.x, sp.y - r);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.95)';
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, r * 0.16, 0, 7); ctx.fill();
+
+      // glyph digits
+      let done = 0;
+      for (const p of particles) {
+        if (!p.arr) {
+          const k = Math.max(0, Math.min(1, (t - p.delay) / 1600));
+          const e = easeInOut(k);
+          p.x = (p.edge < 0 ? -40 : W + 40) + (p.tx - (p.edge < 0 ? -40 : W + 40)) * e;
+          p.y = ly + (p.ty - ly) * e;
+          if (k >= 1) { p.arr = true; p.x = p.tx; p.y = p.ty; done++; }
+        } else done++;
+
+        // pointer repel + flicker
+        let dx = 0, dy = 0;
+        if (p.arr && !leaving) {
+          const rx = p.x - pointer.x, ry = p.y - pointer.y;
+          const d2 = rx * rx + ry * ry;
+          if (d2 < 8100 && d2 > 0.01) {
+            const d = Math.sqrt(d2), f = (90 - d) / 90 * 14;
+            dx = rx / d * f; dy = ry / d * f;
+          }
+          if (Math.random() < 0.004) p.ch = DIGITS[(Math.random() * 2) | 0];
+        }
+
+        // color by glyph zone + vertical chrome ramp, glint brightens
+        let ci = Math.min(p.pal.length - 1,
+          Math.floor(((p.ty / H) * 3 + hash(p.tx | 0, p.ty | 0) * 0.9) * 1.4));
+        let a = 0.72 + Math.sin(t / 600 + p.phase) * 0.16;
+        if (!p.arr) a = 0.5;
+        if (glint >= 0) {
+          const gd = Math.abs(p.x - glint);
+          if (gd < 90) a = Math.min(1, a + (1 - gd / 90) * 0.55);
+        }
+        ctx.fillStyle = hexA(p.pal[ci], a);
+        ctx.fillText(p.ch, p.x + dx, p.y + dy);
+      }
+
+      if (leaving) {
+        // everything collapses into the sparkle — speed scales with
+        // distance so the swarm reads as a single inhale, then a
+        // white flash carries the gate out
+        for (const p of particles) {
+          p.x += (sp.x - p.x) * 0.22;
+          p.y += (sp.y - p.y) * 0.22;
+        }
+        const lt = t - leaveT;
+        if (lt > 430 && !gate.classList.contains('gone')) {
+          gate.classList.add('gone');
+          setTimeout(() => { gate.remove(); cancelAnimationFrame(raf); }, 650);
+        }
+        const fl = Math.min(1, lt / 430);
+        ctx.fillStyle = `rgba(255,255,255,${fl * 0.14})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      if (done === total) setReady();
+      raf = requestAnimationFrame(draw);
+    }
+
+    function hexA(hex, a) {
+      const n = parseInt(hex.slice(1), 16);
+      return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+    }
+
+    let leaveT = 0;
+    function enter() {
+      if (!ready || leaving) return; // never collapse a half-formed logo
+      leaving = true;
+      leaveT = performance.now() - t0;
+      gate.classList.add('leaving');
+      document.body.classList.remove('enter-lock');
+      try { sessionStorage.setItem('rtrd_entered', '1'); } catch {}
+    }
+
+    addEventListener('resize', resize);
+    addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
+    addEventListener('pointerleave', () => { pointer.x = pointer.y = -9999; });
+    link.addEventListener('click', e => { e.preventDefault(); enter(); });
+    addEventListener('keydown', e => { if (e.key === 'Enter' && !leaving) enter(); });
+
+    resize();
+    raf = requestAnimationFrame(draw);
+    // rebuild the mask once the real webfont is in — the first pass may
+    // have sampled fallback glyphs while Noto Sans was still loading
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { if (!leaving) buildMask(); });
+    }
+  })();
   </script>
 </body>
 </html>
