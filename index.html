@@ -435,6 +435,19 @@
       font-family: "DM Mono", monospace;
       letter-spacing: .4px;
     }
+    .dash-sub { color: var(--muted); font-size: 11px; margin: 12px 0 14px; }
+    .dash-key { display: flex; gap: 8px; margin-top: 4px; }
+    .dash-key input {
+      flex: 1; padding: 10px 12px;
+      background: #050507;
+      border: 1px solid var(--line-2);
+      border-radius: 6px;
+      color: var(--text); font: inherit;
+      outline: none;
+    }
+    .dash-key input:focus { border-color: rgba(139,92,246,.6); }
+    .dash-key .btn { white-space: nowrap; }
+    .dash-dl { margin-top: 12px; }
     .dash-dl { width: 100%; }
     .dash-notice { color: var(--accent-2); font-size: 10px; min-height: 16px; margin: 10px 0 0; }
     .dash-note { color: var(--muted); font-size: 10px; line-height: 1.8; margin: 14px 0 0; }
@@ -674,19 +687,20 @@
           <span class="dash-status"><i></i>OPERATIONAL</span>
         </div>
 
-        <p class="dash-build" id="dashBuild">Checking latest build...</p>
+        <p class="dash-sub">
+          Subscription needed - input key to gain access.
+        </p>
 
-        <button class="btn btn-primary dash-dl" id="dashDownload">
+        <form class="dash-key" id="keyForm">
+          <input type="text" id="keyInput" placeholder="Enter your key" autocomplete="off">
+          <button class="btn btn-primary" id="keySubmit" type="submit">REDEEM ↗</button>
+        </form>
+
+        <button class="btn btn-primary dash-dl hidden" id="dashDownload">
           DOWNLOAD LOADER ↗
         </button>
 
         <p class="dash-notice" id="dashNotice"></p>
-
-        <p class="dash-note">
-          The download button always serves the most recent build — no manual
-          updates needed. Run the loader, paste your invite code, and activate
-          it through the Discord bot to bind it to your PC.
-        </p>
 
       </div>
 
@@ -861,7 +875,6 @@
     const dashClose = document.getElementById("dashClose");
     const dashSignout = document.getElementById("dashSignout");
     const dashEmail = document.getElementById("dashEmail");
-    const dashBuild = document.getElementById("dashBuild");
     const dashDownload = document.getElementById("dashDownload");
     const dashNotice = document.getElementById("dashNotice");
 
@@ -925,7 +938,6 @@
       document.body.style.overflow = "hidden";
       dashNotice.textContent = "";
       dashEmail.textContent = currentSession.user.email || "";
-      loadBuildInfo();
     }
 
     function closeDashboard() {
@@ -935,28 +947,52 @@
 
     dashClose.addEventListener("click", closeDashboard);
 
-    async function loadBuildInfo() {
-      dashBuild.textContent = "Checking latest build...";
+
+    document.getElementById("keyForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      dashNotice.textContent = "";
+      const code = document.getElementById("keyInput").value.trim();
+      const btn = document.getElementById("keySubmit");
+      if (!code) {
+        dashNotice.textContent = "Enter a key.";
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "CHECKING...";
       try {
         const apiBase = await botApi();
-        const res = await fetch(`${apiBase}/api/loader/info`, {
-          headers: {
-            Authorization: `Bearer ${currentSession.access_token}`
-          }
-        });
-        const info = await res.json();
-        if (info.available) {
-          const mb = (info.size / 1048576).toFixed(1);
-          const d = new Date(info.mtime * 1000);
-          dashBuild.textContent =
-            `LATEST BUILD — ${d.toLocaleString()} · ${mb} MB`;
-        } else {
-          dashBuild.textContent = "No build available yet.";
+        const res = await fetch(
+          `${apiBase}/api/key/redeem?code=` + encodeURIComponent(code)
+        );
+        if (!res.ok) throw new Error("service_unavailable");
+        const check = await res.json();
+        if (!check.valid) {
+          throw new Error(
+            check.expired
+              ? "That key has expired."
+              : check.revoked
+                ? "That key has been revoked."
+                : "That key is invalid."
+          );
         }
-      } catch {
-        dashBuild.textContent = "Build info unavailable right now.";
+        const DURS = {
+          "1w": "1 week", "1m": "1 month",
+          "3m": "3 months", "perm": "lifetime"
+        };
+        dashNotice.textContent =
+          "Key accepted - " + (DURS[check.dur] || "subscription") +
+          " - download unlocked.";
+        dashDownload.classList.remove("hidden");
+      } catch (e) {
+        dashNotice.textContent =
+          e && e.message === "service_unavailable"
+            ? "Could not reach the key service - try again later."
+            : (e.message || "Key check failed.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "REDEEM ↗";
       }
-    }
+    });
 
     dashDownload.addEventListener("click", async () => {
       dashNotice.textContent = "";
