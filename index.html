@@ -846,6 +846,11 @@
     const SUPABASE_PUBLISHABLE_KEY =
       "sb_publishable_nO1nxfK4TwwREJRClfSs8A_5L7cZ_rQ";
 
+    // Auth emails (verify + password reset) must land on the live site —
+    // window.location.origin would point the link at whatever the visitor
+    // happened to be browsing (preview server, IP, etc.).
+    const SITE_URL = "https://retired.bet";
+
     // ==========================================
     // BOT API (invite check + member loader download)
     // ==========================================
@@ -1202,7 +1207,7 @@
 
         const { error } =
           await supabaseClient.auth.resetPasswordForEmail(email, {
-            redirectTo: window.location.origin
+            redirectTo: SITE_URL
           });
 
         if (error) {
@@ -1341,7 +1346,7 @@
               password: password,
 
               options: {
-                emailRedirectTo: window.location.origin
+                emailRedirectTo: SITE_URL
               }
 
             });
