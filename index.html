@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0a0814">
   <meta name="description" content="Retired.bet — a cleaner way to access your gaming products.">
-  <title>Retired.bet — Built Different.</title>
+  <title>Retired.bet — The Way To WIN.</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -380,6 +380,7 @@
       padding: 5px 0;
     }
     .auth-switch:hover { color: #fff; }
+    .auth-forgot { display: block; margin-left: auto; font-size: 10px; padding: 2px 0 10px; }
 
     .hidden { display: none !important; }
 
@@ -810,6 +811,10 @@
           required
         >
 
+        <button class="auth-switch auth-forgot" id="forgotLink" type="button">
+          Forgot password?
+        </button>
+
         <button class="btn btn-primary" id="authSubmit" type="submit">
           CONTINUE ↗
         </button>
@@ -899,6 +904,7 @@
 
     const authSwitch = document.getElementById("authSwitch");
     const switchText = document.getElementById("switchText");
+    const forgotLink = document.getElementById("forgotLink");
 
     const loginTitle = document.getElementById("loginTitle");
     const loginDescription = document.getElementById("loginDescription");
@@ -915,6 +921,7 @@
     const dashNotice = document.getElementById("dashNotice");
 
     let isRegistering = false;
+    let isResetting = false;
     let currentSession = null;
 
     document.getElementById("year").textContent =
@@ -1128,6 +1135,95 @@
     });
 
     // ==========================================
+    // FORGOT / RESET PASSWORD
+    // ==========================================
+
+    function enterResetMode() {
+
+      isResetting = true;
+      if (isRegistering) {
+        authSwitch.click();
+      }
+
+      authNotice.textContent = "";
+      passwordInput.value = "";
+
+      inviteCodeInput.classList.add("hidden");
+      inviteCodeInput.required = false;
+      emailInput.classList.add("hidden");
+      emailInput.required = false;
+      forgotLink.classList.add("hidden");
+      authSwitch.classList.add("hidden");
+      switchText.classList.add("hidden");
+
+      loginTitle.textContent = "Set a new password.";
+      loginDescription.textContent =
+        "Enter a new password for your account.";
+      authSubmit.textContent = "SET PASSWORD ↗";
+      passwordInput.autocomplete = "new-password";
+
+      modal.classList.remove("solid");
+      modal.classList.add("open");
+
+    }
+
+    function exitResetMode() {
+
+      isResetting = false;
+
+      emailInput.classList.remove("hidden");
+      emailInput.required = true;
+      forgotLink.classList.remove("hidden");
+      authSwitch.classList.remove("hidden");
+      switchText.classList.remove("hidden");
+
+      loginTitle.textContent = "Welcome back.";
+      loginDescription.textContent =
+        "Sign in to your Retired.bet account.";
+      authSubmit.textContent = "CONTINUE ↗";
+      passwordInput.autocomplete = "current-password";
+
+    }
+
+    forgotLink.addEventListener("click", async () => {
+
+      const email = emailInput.value.trim();
+
+      if (!email) {
+        authNotice.textContent =
+          "Enter your email above, then hit forgot password.";
+        return;
+      }
+
+      forgotLink.disabled = true;
+      authNotice.textContent = "";
+
+      try {
+
+        const { error } =
+          await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin
+          });
+
+        if (error) {
+          throw error;
+        }
+
+        authNotice.textContent =
+          "Reset link sent — check your email.";
+
+      } catch (e) {
+
+        authNotice.textContent =
+          e.message || "Could not send the reset email.";
+
+      } finally {
+        forgotLink.disabled = false;
+      }
+
+    });
+
+    // ==========================================
     // REGISTER / LOGIN
     // ==========================================
 
@@ -1138,7 +1234,7 @@
       const email = emailInput.value.trim();
       const password = passwordInput.value;
 
-      if (!email || !password) {
+      if ((!isResetting && !email) || !password) {
         authNotice.textContent =
           "Please enter your email and password.";
         return;
@@ -1157,10 +1253,37 @@
       try {
 
         // ======================================
+        // PASSWORD RESET (RECOVERY SESSION)
+        // ======================================
+
+        if (isResetting) {
+
+          const { error } =
+            await supabaseClient.auth.updateUser({
+              password: password
+            });
+
+          if (error) {
+            throw error;
+          }
+
+          authNotice.textContent =
+            "Password updated — you're signed in.";
+
+          authForm.reset();
+
+          setTimeout(() => {
+            exitResetMode();
+            modal.classList.remove("open", "solid");
+          }, 900);
+
+        }
+
+        // ======================================
         // REGISTRATION WITH INVITE CODE
         // ======================================
 
-        if (isRegistering) {
+        else if (isRegistering) {
 
           const inviteCode = inviteCodeInput.value.trim();
 
@@ -1284,9 +1407,11 @@
 
         authSubmit.disabled = false;
 
-        authSubmit.textContent = isRegistering
-          ? "CREATE ACCOUNT ↗"
-          : "CONTINUE ↗";
+        authSubmit.textContent = isResetting
+          ? "SET PASSWORD ↗"
+          : isRegistering
+            ? "CREATE ACCOUNT ↗"
+            : "CONTINUE ↗";
 
       }
 
@@ -1327,7 +1452,9 @@
 
         loginOpen.textContent = "DASHBOARD ↗";
         logoutButton.classList.remove("hidden");
-        modal.classList.remove("open", "solid");
+        if (!isResetting) {
+          modal.classList.remove("open", "solid");
+        }
 
       } else {
 
@@ -1358,7 +1485,13 @@
 
     // Automatically update the navigation when auth changes.
 
-    supabaseClient.auth.onAuthStateChange((_event, session) => {
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+
+      if (event === "PASSWORD_RECOVERY") {
+        currentSession = session;
+        enterResetMode();
+        return;
+      }
 
       updateAccountUI(session);
 
