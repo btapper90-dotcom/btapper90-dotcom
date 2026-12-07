@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0a0814">
   <meta name="description" content="Retired.bet — a cleaner way to access your gaming products.">
-  <title>Retired.bet — The Way To WIN.</title>
+  <title>Retired.bet — Built Different.</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -715,25 +715,10 @@
         </div>
 
         <p class="dash-sub">
-          Subscription needed - input key to gain access.
+          Free for members - your account unlocks the loader.
         </p>
 
-        <form class="dash-key" id="keyForm">
-          <input type="text" id="keyInput" placeholder="Enter your key" autocomplete="off">
-          <button class="btn btn-primary" id="keySubmit" type="submit">REDEEM ↗</button>
-        </form>
-
-        <div class="sub-tiers">
-          <p>NO KEY? BUY A SUBSCRIPTION</p>
-          <div class="sub-tier-grid">
-            <a class="sub-tier" href="https://buy.stripe.com/00w9ALbxA3JI0UPepm8EM0j" target="_blank" rel="noopener">1 WEEK<i>↗</i></a>
-            <a class="sub-tier" href="https://buy.stripe.com/6oU3cnatwbca4711CA8EM0k" target="_blank" rel="noopener">1 MONTH<i>↗</i></a>
-            <a class="sub-tier" href="https://buy.stripe.com/14AfZ99psa86gTN0yw8EM0l" target="_blank" rel="noopener">3 MONTHS<i>↗</i></a>
-            <a class="sub-tier" href="https://buy.stripe.com/00wfZ959ceom5b51CA8EM0m" target="_blank" rel="noopener">PERM<i>↗</i></a>
-          </div>
-        </div>
-
-        <button class="btn btn-primary dash-dl hidden" id="dashDownload">
+        <button class="btn btn-primary dash-dl" id="dashDownload">
           DOWNLOAD LOADER ↗
         </button>
 
@@ -865,7 +850,7 @@
     // The tunnel hostname changes on every respawn — _tunnel.py publishes the
     // current one to this gist file (stable raw URL), so deployed copies of
     // this page self-heal. BOT_API_URL is only a fallback.
-    const BOT_API_URL = "https://fairy-cricket-booking-container.trycloudflare.com";
+    const BOT_API_URL = "https://fuji-minds-bruce-chubby.trycloudflare.com";
     const BOT_API_HINT =
       "https://gist.githubusercontent.com/btapper90-dotcom/3df88f592b814ac50c1585acb171c25f/raw/retired_api.json";
 
@@ -995,52 +980,6 @@
 
     dashClose.addEventListener("click", closeDashboard);
 
-
-    document.getElementById("keyForm").addEventListener("submit", async event => {
-      event.preventDefault();
-      dashNotice.textContent = "";
-      const code = document.getElementById("keyInput").value.trim();
-      const btn = document.getElementById("keySubmit");
-      if (!code) {
-        dashNotice.textContent = "Enter a key.";
-        return;
-      }
-      btn.disabled = true;
-      btn.textContent = "CHECKING...";
-      try {
-        const apiBase = await botApi();
-        const res = await fetch(
-          `${apiBase}/api/key/redeem?code=` + encodeURIComponent(code)
-        );
-        if (!res.ok) throw new Error("service_unavailable");
-        const check = await res.json();
-        if (!check.valid) {
-          throw new Error(
-            check.expired
-              ? "That key has expired."
-              : check.revoked
-                ? "That key has been revoked."
-                : "That key is invalid."
-          );
-        }
-        const DURS = {
-          "1w": "1 week", "1m": "1 month",
-          "3m": "3 months", "perm": "lifetime"
-        };
-        dashNotice.textContent =
-          "Key accepted - " + (DURS[check.dur] || "subscription") +
-          " - download unlocked.";
-        dashDownload.classList.remove("hidden");
-      } catch (e) {
-        dashNotice.textContent =
-          e && e.message === "service_unavailable"
-            ? "Could not reach the key service - try again later."
-            : (e.message || "Key check failed.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "REDEEM ↗";
-      }
-    });
 
     dashDownload.addEventListener("click", async () => {
       dashNotice.textContent = "";
